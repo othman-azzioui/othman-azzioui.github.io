@@ -267,7 +267,7 @@ ul,ol{padding:0;}
 
 /* ---------- Engagement : les photos apportent la seule couleur vive de la page ---------- */
 .engage{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(2rem,5vw,4.5rem);align-items:center;}
-.engage-photos{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:.9rem;align-items:end;}
+.engage-photos{display:grid;grid-template-columns:minmax(0,26rem);justify-content:end;}
 .engage-photos img,.engage-group img{display:block;width:100%;height:auto;border-radius:var(--r);}
 .engage-group{grid-column:1/-1;margin:0;}
 .engage-group figcaption{margin-top:.8rem;font-size:.93rem;color:var(--muted);}
@@ -337,6 +337,7 @@ ul,ol{padding:0;}
 /* ---------- responsive ---------- */
 @media (max-width:900px){
   .engage,.why{grid-template-columns:minmax(0,1fr);}
+  .engage-photos{justify-content:start;}
   .bar-nav{display:none;}
   .bar-cv{margin-left:auto;}
   .g-me{left:var(--pad)!important;right:var(--pad)!important;width:auto;top:auto;bottom:clamp(2rem,6vh,3.5rem);transform:none;}
