@@ -153,7 +153,10 @@
     if (hasG) {
       ScrollTrigger.create({
         trigger: heroEl, start: 'top top', end: function () { return 'bottom top+=' + barH(); },
-        onToggle: function (st) { barEl.classList.toggle('on-stage', st.isActive); }
+        // pas onToggle : il ne se déclenche pas quand on saute par-dessus l'ouverture (lien, rechargement plus bas)
+        onLeave: function () { barEl.classList.remove('on-stage'); },
+        onEnterBack: function () { barEl.classList.add('on-stage'); },
+        onRefresh: function (st) { barEl.classList.toggle('on-stage', st.progress < 1); }
       });
     }
   }
@@ -173,15 +176,20 @@
   /* ---------- Apparitions au défilement ---------- */
   if (motion) {
     var REVEAL = [
-      '.sec-title', '.sec-intro', '.profile-photo', '.profile .body',
+      '.sec-title', '.sec-intro', '.profile-photo', '.profile .body', '.why-item',
       '.job', '.proj-head', '.proj-goal', '.proj-list li', '.proj-result',
-      '.skill', '.extra', '.contact-title', '.contact-lead', '.contact-list li', '.contact .hero-cta', '.contact .note'
+      '.skill', '.extra', '.engage-photos img', '.engage-group', '.contact-title', '.contact-lead', '.contact-sub', '.contact-list li', '.contact .hero-cta', '.contact .note'
     ].join(',');
     G.set(REVEAL, { opacity: 0, y: 28 });
     ScrollTrigger.batch(REVEAL, {
       start: 'top 90%', once: true, interval: 0.08,
       onEnter: function (batch) {
-        G.to(batch, { opacity: 1, y: 0, duration: 0.85, ease: 'power3.out', stagger: 0.08, overwrite: 'auto' });
+        // Après un saut (menu, ancre), tout ce qui est au-dessus de l'écran arrive dans le même lot :
+        // on l'affiche d'un coup, sinon l'échelonnement fait attendre ce qui est vraiment visible.
+        var seen = [], passed = [];
+        batch.forEach(function (el) { (el.getBoundingClientRect().bottom > 0 ? seen : passed).push(el); });
+        if (passed.length) G.set(passed, { opacity: 1, y: 0, overwrite: 'auto' });
+        if (seen.length) G.to(seen, { opacity: 1, y: 0, duration: 0.85, ease: 'power3.out', stagger: 0.08, overwrite: 'auto' });
       }
     });
     // Les panneaux de schémas se posent avec un léger zoom.
