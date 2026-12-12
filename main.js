@@ -93,6 +93,7 @@
       var target = id === '#top' ? null : $(id);
       if (id !== '#top' && !target) return;
       e.preventDefault();
+      if (target && target.fold && phone.matches) target.fold.set(true, false); // « projet détaillé plus bas »
       var y = target ? target.getBoundingClientRect().top + window.scrollY - barH() - 8 : 0;
       if (lenis) {
         lenis.scrollTo(y, { duration: 1.2 });
@@ -173,6 +174,92 @@
     });
   }
 
+  /* ---------- Menus déroulants, sur téléphone seulement ----------
+     Le HTML garde tout le contenu : sans JavaScript, ou sur un écran plus large, rien n'est replié. */
+  var phone = window.matchMedia('(max-width: 600px)');
+  function isShown(el) { return el.getClientRects().length > 0; }
+  function tell(items, name) { items.forEach(function (el) { el.dispatchEvent(new CustomEvent(name)); }); }
+  (function buildFolds() {
+    var uid = 0, folds = [];
+    function make(btn, items, openText, closeText) {
+      var label = $('.fold-label', btn);
+      items.forEach(function (el) { if (!el.id) el.id = 'pli-' + (++uid); el.classList.add('fold-item'); });
+      btn.setAttribute('aria-controls', items.map(function (el) { return el.id; }).join(' '));
+      btn.setAttribute('aria-expanded', 'false');
+      var f = { items: items, open: false };
+      f.set = function (open, animate) {
+        if (open === f.open) return;
+        f.open = open;
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (openText) label.textContent = open ? closeText : openText;
+        items.forEach(function (el) { el.classList.toggle('is-open', open); });
+        if (hasG) ScrollTrigger.refresh(); // la hauteur de la page vient de changer
+        if (open && motion) {
+          if (animate) G.fromTo(items, { opacity: 0, y: 14 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: 'power3.out', stagger: 0.05, overwrite: true });
+          else G.set(items, { opacity: 1, y: 0, scale: 1, overwrite: true });
+        }
+        tell(items, open ? 'fold:show' : 'fold:hide');
+      };
+      btn.addEventListener('click', function () { f.set(!f.open, true); });
+      folds.push(f);
+      return f;
+    }
+    function button(cls, text) {
+      var b = d.createElement('button'); b.type = 'button'; b.className = 'fold-btn ' + cls;
+      var s = d.createElement('span'); s.className = 'fold-label'; s.textContent = text; b.appendChild(s);
+      var c = d.createElement('span'); c.className = 'fold-chev'; c.setAttribute('aria-hidden', 'true'); b.appendChild(c);
+      return b;
+    }
+
+    // Projets : le but et le résultat restent visibles, le schéma et les étapes se déplient.
+    $$('.proj').forEach(function (p) {
+      var openText = 'Voir le schéma et les étapes';
+      var b = button('fold-more', openText), h = $('h3', p);
+      if (!h.id) h.id = p.id + '-titre';
+      b.setAttribute('aria-describedby', h.id);
+      p.insertBefore(b, $('.viz', p));
+      p.fold = make(b, [$('.viz', p), $('.proj-list', p)], openText, 'Masquer le schéma et les étapes');
+    });
+    // Stages : les trois premières missions, puis les autres.
+    $$('.job ul').forEach(function (ul) {
+      var rest = $$('li', ul).slice(3);
+      if (rest.length < 2) return;
+      var openText = 'Voir les ' + rest.length + ' autres missions';
+      var b = button('fold-more', openText);
+      ul.parentNode.appendChild(b);
+      make(b, rest, openText, 'Voir moins');
+    });
+    // Textes secondaires : le titre lui-même devient le bouton.
+    var heads = $$('.why-item, .extra-wide').map(function (box) {
+      var b = button('fold-head', '');
+      make(b, $$('p', box));
+      return { h: $('h3', box), b: b, label: $('.fold-label', b) };
+    });
+    function layout() {
+      heads.forEach(function (x) {
+        var on = phone.matches;
+        if (on === x.h.contains(x.b)) return;
+        if (!on) x.h.removeChild(x.b);
+        var from = on ? x.h : x.label, to = on ? x.label : x.h;
+        while (from.firstChild) to.appendChild(from.firstChild);
+        if (on) x.h.appendChild(x.b);
+      });
+    }
+    layout();
+    root.classList.add('folds');
+
+    function onChange() { // rotation du téléphone, fenêtre élargie
+      layout();
+      if (hasG) ScrollTrigger.refresh();
+      folds.forEach(function (f) { if (f.items.some(isShown)) tell(f.items, 'fold:show'); });
+    }
+    if (phone.addEventListener) phone.addEventListener('change', onChange); else phone.addListener(onChange);
+
+    // Arrivée par un lien direct vers un projet : il est déjà ouvert.
+    var direct = /^#proj-/.test(location.hash) && $(location.hash);
+    if (direct && direct.fold) direct.fold.set(true, false);
+  })();
+
   /* ---------- Apparitions au défilement ---------- */
   if (motion) {
     var REVEAL = [
@@ -251,7 +338,10 @@
         onUpdate: function () { num.textContent = Math.round(counter.v); }
       }, 0);
     num.textContent = '0';
-    ScrollTrigger.create({ trigger: fig, start: 'top 72%', once: true, onEnter: function () { tl.play(0); } });
+    var played = false;
+    var first = function () { if (played || !isShown(fig)) return; played = true; tl.play(0); };
+    ScrollTrigger.create({ trigger: fig, start: 'top 72%', once: true, onEnter: first });
+    fig.addEventListener('fold:show', first);
     btn.addEventListener('click', function () { tl.play(0); });
   })();
 
@@ -368,16 +458,15 @@
     // Lecture automatique une fois, à la première apparition, tant que la personne n'a pas cliqué.
     var auto = null;
     if (motion) {
-      ScrollTrigger.create({
-        trigger: fig, start: 'top 65%', once: true,
-        onEnter: function () {
-          if (userTook) return;
-          auto = G.timeline()
-            .call(function () { show(1, true); }, null, 0.3)
-            .call(function () { show(2, true); }, null, 4.2)
-            .call(function () { show(3, true); }, null, 6.6);
-        }
-      });
+      var first = function () {
+        if (userTook || auto || !isShown(fig)) return;
+        auto = G.timeline()
+          .call(function () { show(1, true); }, null, 0.3)
+          .call(function () { show(2, true); }, null, 4.2)
+          .call(function () { show(3, true); }, null, 6.6);
+      };
+      ScrollTrigger.create({ trigger: fig, start: 'top 65%', once: true, onEnter: first });
+      fig.addEventListener('fold:show', first);
     }
   })();
 
@@ -444,14 +533,15 @@
         .to(pkt, { opacity: 0, duration: 0.15 }, 1.1);
     }
     if (motion) {
-      ScrollTrigger.create({
-        trigger: fig, start: 'top 85%', end: 'bottom 10%',
-        onToggle: function (st) {
-          live = st.isActive;
-          if (live && !run) send();
-          if (!live && run) { run.kill(); run = null; put(pkt, { opacity: 0 }); }
-        }
-      });
+      var adST = null;
+      var sync = function (st) {
+        live = !!st && st.isActive && isShown(fig);
+        if (live && !run) send();
+        if (!live && run) { run.kill(); run = null; put(pkt, { opacity: 0 }); }
+      };
+      adST = ScrollTrigger.create({ trigger: fig, start: 'top 85%', end: 'bottom 10%', onToggle: sync });
+      fig.addEventListener('fold:show', function () { sync(adST); });
+      fig.addEventListener('fold:hide', function () { sync(adST); });
     }
 
     btn.addEventListener('click', function () {

@@ -365,6 +365,28 @@ ul,ol{padding:0;}
   .viz-fig-wide svg{min-width:0;}
   .viz-hint{display:none;}
 }
+/* ---------- menus déroulants : téléphone seulement ---------- */
+.fold-btn{display:none;}
+@media (max-width:600px){
+  .folds .fold-item:not(.is-open){display:none;}
+  .fold-btn{display:flex;align-items:center;justify-content:space-between;gap:1rem;width:100%;min-height:48px;margin:0;background:none;color:var(--fg);font:inherit;text-align:left;cursor:pointer;}
+  .fold-chev{flex:none;width:9px;height:9px;margin:-5px 3px 0 0;border-right:1.75px solid currentColor;border-bottom:1.75px solid currentColor;transform:rotate(45deg);transition:transform .25s var(--ease);}
+  .fold-btn[aria-expanded="true"] .fold-chev{transform:translateY(5px) rotate(225deg);}
+  .fold-more{margin-top:1.1rem;padding:.6rem 1rem;border:1px solid var(--line-2);border-radius:var(--r);font-size:.95rem;font-weight:500;}
+  /* le résultat passe avant le bouton, pour être lu sans rien ouvrir */
+  .folds .proj{display:flex;flex-direction:column;}
+  .folds .proj-result{order:1;}
+  .folds .proj>.fold-btn{order:2;}
+  .folds .proj>.viz{order:3;}
+  .folds .proj>.proj-list{order:4;}
+  .fold-head{padding:.95rem 0;border:0;line-height:1.35;letter-spacing:inherit;}
+  .folds .why{gap:0;border-bottom:1px solid var(--line-2);}
+  .folds .why-item,.folds .extra-wide{border-top:1px solid var(--line-2);}
+  .folds .extra-wide{border-bottom:1px solid var(--line-2);}
+  .folds .why h3{font-size:1.12rem;}
+  .folds .why-item p,.folds .extra-wide p{margin-top:0;padding-bottom:1.1rem;}
+}
+@media (max-width:600px) and (prefers-reduced-motion:reduce){.fold-chev{transition:none;}}
 @media (max-width:560px){
   body{font-size:1rem;}
   .hero-cta .btn{flex:1 1 100%;}
