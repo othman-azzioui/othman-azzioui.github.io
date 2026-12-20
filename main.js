@@ -126,8 +126,9 @@
     var reveal = function () {
       if (shown) return; shown = true;
       G.set('.g-me', { autoAlpha: 1 });
-      G.fromTo('.g-me .ln > span', { yPercent: 110 }, { yPercent: 0, duration: 1.1, stagger: 0.09, ease: 'expo.out' });
-      G.fromTo(['.g-me .stage-lead', '.g-me .hero-cta'], { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.9, stagger: 0.12, ease: 'power2.out', delay: 0.35 });
+      G.fromTo('.g-me .stage-kicker', { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.7, ease: 'power2.out' });
+      G.fromTo('.g-me .ln > span', { yPercent: 110 }, { yPercent: 0, duration: 1.1, stagger: 0.09, ease: 'expo.out', delay: 0.1 });
+      G.fromTo(['.g-me .stage-lead', '.g-me .stage-facts', '.g-me .hero-cta'], { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.9, stagger: 0.12, ease: 'power2.out', delay: 0.35 });
     };
     window.addEventListener('stage:formed', reveal);
     setTimeout(reveal, 4800);                         // si la 3D tarde ou ne se charge pas
@@ -264,8 +265,8 @@
   if (motion) {
     var REVEAL = [
       '.sec-title', '.sec-intro', '.profile-photo', '.profile .body', '.why-item',
-      '.job', '.proj-head', '.proj-goal', '.proj-list li', '.proj-result',
-      '.skill', '.extra', '.engage-photos img', '.engage-group', '.contact-title', '.contact-lead', '.contact-sub', '.contact-list li', '.contact .hero-cta', '.contact .note'
+      '.job', '.proj-head', '.proj-goal', '.proj-tags', '.proj-list li', '.proj-result',
+      '.skill', '.extra', '.engage-photos img', '.engage-group', '.contact-title', '.contact-lead', '.contact-sub', '.contact-points li', '.contact-list li', '.contact .hero-cta', '.contact .note'
     ].join(',');
     G.set(REVEAL, { opacity: 0, y: 28 });
     ScrollTrigger.batch(REVEAL, {
@@ -293,6 +294,17 @@
       scrollTrigger: { trigger: '.profile', start: 'top bottom', end: 'bottom top', scrub: true }
     });
   }
+
+  /* ---------- Barre « M'écrire / Appeler » sur téléphone ----------
+     Elle apparaît une fois l'ouverture passée et s'efface quand le bloc contact est à l'écran. */
+  (function dock() {
+    var bar = $('.dock'), hero = $('.hero'), contact = $('#contact');
+    if (!bar || !hero || !contact || !('IntersectionObserver' in window)) return;
+    var pastHero = false, atContact = false;
+    function update() { bar.classList.toggle('is-on', pastHero && !atContact); }
+    new IntersectionObserver(function (es) { pastHero = !es[0].isIntersecting; update(); }, { threshold: 0 }).observe(hero);
+    new IntersectionObserver(function (es) { atContact = es[0].isIntersecting; update(); }, { rootMargin: '0px 0px -30% 0px' }).observe(contact);
+  })();
 
   /* ---------- Parcours : la ligne avance jusqu'à l'étape à venir ---------- */
   (function route() {

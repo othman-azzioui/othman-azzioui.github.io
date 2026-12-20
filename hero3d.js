@@ -157,13 +157,23 @@ void main() {
 }
 `;
 
+// image fixe à la place de la 3D : appareil peu puissant, économiseur de données, ou WebGL absent
+function poster() {
+  document.documentElement.classList.add('no-webgl');
+  canvas.style.display = 'none';
+  window.dispatchEvent(new Event('stage:formed')); // le texte apparaît tout de suite
+}
+const weak = (navigator.deviceMemory && navigator.deviceMemory <= 2)
+  || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2)
+  || (navigator.connection && navigator.connection.saveData);
+
 function start() {
+  if (weak && forcedP == null) { poster(); return; }
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
   } catch (e) {
-    document.documentElement.classList.add('no-webgl');
-    canvas.style.display = 'none';
+    poster();
     return;
   }
   const small = window.matchMedia('(max-width: 900px), (pointer: coarse)').matches;
@@ -188,7 +198,8 @@ function start() {
   const V = (a) => new THREE.Vector3(...a);
   const SHOTS = {
     wide: { a: { ro: V([0, 0.15, 7.6]), ta: V([0, -0.15, 0]) }, b: { ro: V([-1.9, 0.6, 9.4]), ta: V([-2.75, -0.1, 0]) } },
-    tall: { a: { ro: V([0, 0.3, 8.6]), ta: V([0, -0.2, 0]) }, b: { ro: V([0, 0.5, 7.6]), ta: V([0, -3.7, 0]) } },
+    mid: { a: { ro: V([0, 0.3, 8.6]), ta: V([0, -0.2, 0]) }, b: { ro: V([0, 0.5, 9.0]), ta: V([0, -3.2, 0]) } },  // tablette
+    tall: { a: { ro: V([0, 0.3, 8.6]), ta: V([0, -0.2, 0]) }, b: { ro: V([0, 0.6, 9.4]), ta: V([0, -5.4, 0]) } }, // téléphone : plus haut, le texte prend plus de place
   };
   let shot = SHOTS.wide;
 
@@ -196,7 +207,7 @@ function start() {
     const w = canvas.clientWidth || window.innerWidth, h = canvas.clientHeight || window.innerHeight;
     renderer.setSize(w, h, false);
     const s = new THREE.Vector2(); renderer.getDrawingBufferSize(s); uniforms.uRes.value.copy(s);
-    shot = w / h < 0.9 ? SHOTS.tall : SHOTS.wide;
+    shot = w / h < 0.62 ? SHOTS.tall : w / h < 0.9 ? SHOTS.mid : SHOTS.wide;
     if (still) draw(0);
   }
 
@@ -279,12 +290,24 @@ function start() {
     }
     adapt(t); draw(t);
   };
-  let running = false;
+  let running = false, visible = true, paused = false;
   const play = (on) => {
     if (on && !running) { running = true; last = 0; renderer.setAnimationLoop(frame); }
     if (!on && running) { running = false; renderer.setAnimationLoop(null); }
   };
-  new IntersectionObserver((es) => es.forEach((e) => play(e.isIntersecting)), { threshold: 0 }).observe(canvas);
+  const update = () => play(visible && !paused);
+  new IntersectionObserver((es) => es.forEach((e) => { visible = e.isIntersecting; update(); }), { threshold: 0 }).observe(canvas);
+  // bouton pause : l'animation tourne en continu, on doit pouvoir l'arrêter
+  const pauseBtn = document.querySelector('.stage-pause');
+  if (pauseBtn) {
+    pauseBtn.hidden = false;
+    pauseBtn.addEventListener('click', () => {
+      paused = !paused;
+      pauseBtn.setAttribute('aria-pressed', paused ? 'true' : 'false');
+      pauseBtn.textContent = paused ? "Relancer l'animation" : "Arrêter l'animation";
+      update();
+    });
+  }
   window.__stageReady = true;
 }
 

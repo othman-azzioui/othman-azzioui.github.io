@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-D9jiAOdyGPwb9HN4jlojrTEFzkoxiIYmLCqa1uA93Fg='; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Othman Azzioui — Alternance administrateur systèmes et réseaux, septembre 2027</title>
 <meta name="description" content="Othman Azzioui, titulaire d'un BTS SIO option SISR, recherche une alternance en administration systèmes et réseaux (licence professionnelle) à partir de septembre 2027, puis un master en cybersécurité. Mobile partout en France.">
 <meta name="author" content="Othman Azzioui">
@@ -22,12 +24,8 @@
 <link rel="canonical" href="https://othman-azzioui.fr/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css">
-<script>
-  // États initiaux masqués seulement si main.js prend le relais ; sinon, tout s'affiche tel quel.
-  document.documentElement.classList.add('js');
-  setTimeout(function () { if (!window.__siteReady) document.documentElement.classList.remove('js'); }, 4000);
-</script>
+<link rel="stylesheet" href="styles.css?v=20261220">
+<script src="boot.js?v=20261220"></script>
 </head>
 <body>
 <a class="skip" href="#main">Aller au contenu</a>
@@ -48,20 +46,27 @@
 <!-- ============ OBJECTIF ============ -->
 <section class="hero" id="top" aria-labelledby="hero-title">
   <canvas class="stage-3d" aria-hidden="true"></canvas>
-  <img class="stage-poster" src="assets/scene.jpg" alt="" aria-hidden="true">
+  <picture><source type="image/webp" srcset="assets/scene-1600.webp"><img class="stage-poster" src="assets/scene.jpg" alt="" aria-hidden="true" loading="lazy"></picture>
 
   <div class="g-ch g-me">
+    <p class="stage-kicker"><span class="led" aria-hidden="true"></span>Disponible en alternance dès septembre&nbsp;2027</p>
     <h1 class="stage-title" id="hero-title">
-      <span class="ln"><span>Je cherche une alternance</span></span>
-      <span class="ln"><span>en administration</span></span>
-      <span class="ln"><span>systèmes et réseaux.</span></span>
+      <span class="ln"><span>Je déploie,</span></span>
+      <span class="ln"><span>je documente</span></span>
+      <span class="ln"><span>et je dépanne.</span></span>
     </h1>
-    <p class="stage-lead">Othman Azzioui, diplômé du BTS SIO option SISR, avec deux stages sur des infrastructures réelles. Je prépare une licence professionnelle en alternance dès septembre 2027, puis un master en cybersécurité. Je peux m'installer partout en France.</p>
+    <p class="stage-lead">Je suis Othman Azzioui, diplômé du BTS SIO option SISR. Je cherche une alternance en administration systèmes et réseaux (licence professionnelle), puis un master en cybersécurité. Je peux m'installer partout en France avant la rentrée.</p>
+    <ul class="stage-facts" aria-label="Mes stages en chiffres">
+      <li><strong>76</strong><span>casernes équipées au SDIS de la Sarthe</span></li>
+      <li><strong>900</strong><span>postes sur le réseau du lycée Le Mans Sud</span></li>
+      <li><strong>2</strong><span>stages en administration réseaux</span></li>
+    </ul>
     <div class="hero-cta">
-      <a class="btn btn-main" href="CV_Othman_Azzioui_Alternance_Administrateur.pdf" target="_blank" rel="noopener">Télécharger mon CV</a>
+      <a class="btn btn-main" href="CV_Othman_Azzioui_Alternance_Administrateur.pdf" target="_blank" rel="noopener">Télécharger mon CV<span class="btn-meta">PDF, 160&nbsp;Ko</span></a>
       <a class="btn btn-line" href="#contact">Me contacter</a>
     </div>
   </div>
+  <button class="stage-pause" type="button" aria-pressed="false" hidden>Arrêter l'animation</button>
 
 </section>
 
@@ -69,7 +74,7 @@
 <section class="sec" id="parcours" aria-labelledby="parcours-title">
   <div class="wrap">
     <div class="profile">
-      <img class="profile-photo" src="assets/othman-azzioui.jpg" alt="Portrait d'Othman Azzioui" width="640" height="800" loading="lazy">
+      <picture><source type="image/webp" srcset="assets/othman-azzioui-320.webp 320w, assets/othman-azzioui-560.webp 560w" sizes="(max-width: 560px) 110px, 240px"><img class="profile-photo" src="assets/othman-azzioui.jpg" alt="Portrait d'Othman Azzioui" width="640" height="800" loading="lazy"></picture>
       <div class="profile-text">
         <h2 class="sec-title" id="parcours-title">Parcours</h2>
         <p class="body">Mon terrain, c'est ce qui tient debout derrière les écrans&nbsp;: annuaires, serveurs, VLAN, droits d'accès. Mes deux stages m'ont confronté à des infrastructures réelles&nbsp;: un lycée de <strong>900 postes</strong>, puis un service départemental d'incendie et de secours, où une panne n'est pas une gêne mais un risque. J'en ai gardé une méthode&nbsp;: documenter, tester avant de déployer, et expliquer simplement à l'utilisateur ce qui se passe.</p>
@@ -90,7 +95,7 @@
       <li class="route-step is-done">
         <span class="route-date">2026 – 2027</span>
         <h3>Vendeur, et l'anglais en parallèle</h3>
-        <p>Londres, puis un mois de séjour linguistique dans un pays anglophone.</p>
+        <p>Une année de travail, et un séjour linguistique pour progresser en anglais.</p>
       </li>
       <li class="route-step is-next">
         <span class="route-date">Septembre 2027</span>
@@ -112,7 +117,7 @@
       </div>
       <div class="why-item">
         <h3>Une année pour progresser en anglais</h3>
-        <p>Je travaille comme vendeur, je suis chef d'équipe au stade les jours de match, et je perfectionne mon anglais en parallèle. Je prépare un voyage à Londres, puis un mois de séjour linguistique dans un pays anglophone.</p>
+        <p>Je travaille comme vendeur et je perfectionne mon anglais en parallèle. Je prépare un voyage à Londres, puis un mois de séjour linguistique dans un pays anglophone.</p>
         <p>L'objectif est aussi professionnel&nbsp;: documentation technique, alertes de sécurité, échanges avec les éditeurs, une grande partie du métier se lit et s'écrit en anglais. Je veux commencer l'alternance à l'aise avec tout cela.</p>
       </div>
     </div>
@@ -128,9 +133,10 @@
       <article class="job">
         <p class="job-date">Janvier – février 2026</p>
         <div class="job-body">
-          <h3>Administrateur réseaux, stagiaire</h3>
-          <p class="job-org">SDIS de la Sarthe, groupement des systèmes d'information — Coulaines</p>
-          <p class="job-ctx">Une infrastructure critique répartie sur tout le département&nbsp;: centre de traitement de l'alerte (CTA-CODIS), réseau radio ANTARES et <strong>76 casernes</strong>.</p>
+          <h3><abbr title="Service départemental d'incendie et de secours">SDIS</abbr> de la Sarthe</h3>
+          <p class="job-org">Administrateur réseaux, stagiaire. Groupement des systèmes d'information, Coulaines.</p>
+          <p class="job-ctx">Le service départemental d'incendie et de secours&nbsp;: une infrastructure critique répartie sur tout le département, avec le centre de traitement de l'alerte (CTA-CODIS), le réseau radio ANTARES et <strong>76 casernes</strong>.</p>
+          <p class="job-learn"><strong>Ce que j'en retiens&nbsp;:</strong> sur une infrastructure critique, on ne déploie qu'après avoir testé. L'image des postes a été validée par une semaine complète de tests.</p>
           <ul>
             <li>Migration des casernes vers des postes clients lourds&nbsp;: les 76 casernes équipées (<a href="#proj-sdis">projet détaillé plus bas</a>)</li>
             <li>Installation d'un serveur HPE ProLiant sous Windows Server 2022, de la configuration BIOS/iLO à la mise en service</li>
@@ -144,9 +150,10 @@
       <article class="job">
         <p class="job-date">Mai – juin 2025</p>
         <div class="job-body">
-          <h3>Administrateur réseaux, stagiaire</h3>
-          <p class="job-org">Lycée Le Mans Sud</p>
+          <h3>Lycée Le Mans Sud</h3>
+          <p class="job-org">Administrateur réseaux, stagiaire.</p>
           <p class="job-ctx"><strong>1 850 élèves</strong> et <strong>900 postes</strong>, répartis sur plusieurs bâtiments et plusieurs VLAN&nbsp;: élèves, professeurs, impression, administration.</p>
+          <p class="job-learn"><strong>Ce que j'en retiens&nbsp;:</strong> un parc propre et documenté, c'est moins d'erreurs pour les utilisateurs et moins d'appels à la hotline.</p>
           <ul>
             <li>Modernisation du serveur d'impression (<a href="#proj-print">projet détaillé plus bas</a>)</li>
             <li>Déploiement de postes de travail, d'imprimantes réseau, de switchs et de bornes Wi-Fi</li>
@@ -169,10 +176,11 @@
     <!-- Projet SDIS -->
     <article class="proj" id="proj-sdis">
       <header class="proj-head">
-        <h3>Migration des casernes vers des postes clients lourds</h3>
+        <h3>Migration des 76 casernes</h3>
         <p class="proj-meta">SDIS 72, janvier – février 2026</p>
       </header>
       <p class="proj-goal">Remplacer les clients légers par des postes clients lourds dans les casernes du département, pour gagner en autonomie et en performance sur le terrain.</p>
+      <ul class="tags proj-tags" aria-label="Outils et notions"><li>Masterisation</li><li>Déploiement de postes</li><li>Raccordement réseau</li><li>Logiciels métier</li><li>Diagnostic système</li></ul>
       <figure class="viz viz-map">
         <div class="viz-fig">
           <svg viewBox="0 0 300 290" role="img" aria-label="Carte stylisée de la Sarthe&nbsp;: les 76 casernes équipées de nouveaux postes.">
@@ -209,6 +217,7 @@
         <p class="proj-meta">Lycée Le Mans Sud, mai – juin 2025</p>
       </header>
       <p class="proj-goal">Remettre à plat une infrastructure d'impression devenue incohérente, pour réduire les erreurs côté utilisateurs et les appels à la hotline.</p>
+      <ul class="tags proj-tags" aria-label="Outils et notions"><li>Serveur d'impression</li><li>Test de disponibilité</li><li><abbr title="Group Policy Object : stratégies de groupe">GPO</abbr></li><li>Documentation</li></ul>
       <figure class="viz viz-print">
         <ol class="steps" aria-label="Étapes du projet">
           <li><button type="button" class="step" data-step="0" aria-pressed="true"><span class="step-n">1</span>Recenser</button></li>
@@ -251,6 +260,7 @@
         <p class="proj-meta">Atelier professionnel BTS SIO, octobre – novembre 2025</p>
       </header>
       <p class="proj-goal">Supprimer le point de défaillance unique d'un domaine à un seul contrôleur, en répartissant les services sur plusieurs serveurs.</p>
+      <ul class="tags proj-tags" aria-label="Outils et notions"><li>Active Directory</li><li>DNS</li><li>DHCP</li><li>GPO</li><li>NTFS et CIFS</li><li>VLAN</li></ul>
       <figure class="viz viz-ad">
         <div class="viz-fig viz-fig-wide">
           <svg viewBox="0 0 640 300" role="img" aria-label="Schéma du domaine&nbsp;: 50 postes clients, un switch avec relais DHCP, deux contrôleurs de domaine redondants et un serveur de fichiers.">
@@ -325,22 +335,22 @@
     <div class="skills">
       <div class="skill">
         <h3>Réseaux</h3>
-        <ul class="tags"><li>TCP/IP</li><li>Routage</li><li>VLAN</li><li>Relais DHCP</li><li>Switchs</li><li>Bornes Wi-Fi</li><li>Cisco</li><li>HPE</li></ul>
+        <ul class="tags"><li>TCP/IP</li><li>Routage</li><li><abbr title="Réseau local virtuel">VLAN</abbr></li><li>Relais <abbr title="Attribution automatique des adresses IP">DHCP</abbr></li><li>Switchs</li><li>Bornes Wi-Fi</li><li>Cisco</li><li>HPE</li></ul>
         <p class="seen">Mis en pratique&nbsp;: équipements Cisco et HPE au <a href="#experiences">SDIS de la Sarthe</a>, switchs et Wi-Fi au <a href="#experiences">lycée Le Mans Sud</a>, relais DHCP entre VLAN dans le <a href="#proj-ad">domaine redondant</a>.</p>
       </div>
       <div class="skill">
         <h3>Systèmes</h3>
-        <ul class="tags"><li>Windows Server 2022</li><li>Active Directory</li><li>DNS</li><li>DHCP</li><li>GPO</li><li>Debian</li><li>Linux</li><li>VMware</li><li>VirtualBox</li></ul>
+        <ul class="tags"><li>Windows Server 2022</li><li>Active Directory</li><li>DNS</li><li>DHCP</li><li><abbr title="Group Policy Object : stratégies de groupe">GPO</abbr></li><li>Debian</li><li>Linux</li><li>VMware</li><li>VirtualBox</li></ul>
         <p class="seen">Mis en pratique&nbsp;: serveur HPE ProLiant mis en service au <a href="#experiences">SDIS</a>, deux contrôleurs de domaine dans le <a href="#proj-ad">domaine redondant</a>, GPO d'impression au <a href="#proj-print">lycée</a>.</p>
       </div>
       <div class="skill">
         <h3>Sécurité</h3>
-        <ul class="tags"><li>Droits d'accès</li><li>NTFS et CIFS</li><li>Kerberos</li><li>Politique de mots de passe</li><li>pfSense</li><li>Sauvegardes</li><li>RGPD</li></ul>
+        <ul class="tags"><li>Droits d'accès</li><li><abbr title="Permissions sur les fichiers et les partages réseau Windows">NTFS et CIFS</abbr></li><li>Kerberos</li><li>Politique de mots de passe</li><li>pfSense</li><li>Sauvegardes</li><li>RGPD</li></ul>
         <p class="seen">Mis en pratique&nbsp;: permissions et mots de passe du <a href="#proj-ad">domaine redondant</a>, sauvegardes automatiques et sensibilisation au <a href="#experiences">lycée</a>.</p>
       </div>
       <div class="skill">
         <h3>Support et déploiement</h3>
-        <ul class="tags"><li>Support niveau 1</li><li>GLPI</li><li>Masterisation</li><li>Déploiement de postes</li><li>PowerShell</li><li>Documentation technique</li></ul>
+        <ul class="tags"><li>Support niveau 1</li><li><abbr title="Logiciel de gestion de parc et de tickets">GLPI</abbr></li><li>Masterisation</li><li>Déploiement de postes</li><li>PowerShell</li><li>Documentation technique</li></ul>
         <p class="seen">Mis en pratique&nbsp;: hotline et tickets GLPI au <a href="#experiences">lycée</a>, image des postes des <a href="#proj-sdis">casernes</a> validée par une semaine de tests.</p>
       </div>
     </div>
@@ -349,9 +359,9 @@
       <div class="extra">
         <h3>Certifications</h3>
         <ul class="plain">
-          <li>Cisco, English for IT</li>
+          <li>Cisco, <span lang="en">English for IT</span></li>
           <li>PIX, compétences numériques</li>
-          <li>Mooc CNIL, RGPD</li>
+          <li>Mooc CNIL, RGPD, appliqué en sensibilisant les utilisateurs au lycée</li>
         </ul>
       </div>
       <div class="extra">
@@ -381,10 +391,10 @@
       <p class="body">Au stade Marie-Marvingt, j'ai commencé agent d'accueil. J'y suis aujourd'hui <strong>chef d'équipe</strong>&nbsp;: à chaque match, je gère 30 à 40 personnes.</p>
     </div>
     <div class="engage-photos">
-      <img class="engage-main" src="assets/festirun-encadrement.jpg" alt="Othman Azzioui en gilet rose d'encadrant du Festirun, les deux pouces levés" width="1000" height="1250" loading="lazy">
+      <picture><source type="image/webp" srcset="assets/festirun-encadrement-520.webp 520w, assets/festirun-encadrement-1000.webp 1000w" sizes="(max-width: 900px) 92vw, 26rem"><img class="engage-main" src="assets/festirun-encadrement.jpg" alt="Othman Azzioui en gilet rose d'encadrant du Festirun, les deux pouces levés" width="1000" height="1250" loading="lazy"></picture>
     </div>
     <figure class="engage-group">
-      <img src="assets/festirun-groupe.jpg" alt="Plusieurs centaines de coureurs en rose, bras levés, sur l'escalier et la place au pied de la cathédrale du Mans" width="1800" height="954" loading="lazy">
+      <picture><source type="image/webp" srcset="assets/festirun-groupe-900.webp 900w, assets/festirun-groupe-1400.webp 1400w" sizes="(max-width: 1120px) 92vw, 1040px"><img src="assets/festirun-groupe.jpg" alt="Plusieurs centaines de coureurs en rose, bras levés, sur l'escalier et la place au pied de la cathédrale du Mans" width="1800" height="954" loading="lazy"></picture>
       <figcaption>Octobre rose avec le Festirun, mardi 20 octobre 2026, au pied de la cathédrale du Mans. Plus de 700 participants.</figcaption>
     </figure>
   </div>
@@ -395,6 +405,12 @@
   <div class="wrap">
     <h2 class="contact-title" id="contact-title">Vous proposez une alternance pour septembre 2027&nbsp;?</h2>
     <p class="contact-lead">Je réponds rapidement par e-mail ou par téléphone. Je peux me déplacer pour un entretien partout en France.</p>
+    <h3 class="contact-sub">Ce que j'apporte</h3>
+    <ul class="contact-points">
+      <li>Deux stages sur des infrastructures réelles, dont celle d'un service de secours, où une panne est un risque.</li>
+      <li>Une méthode&nbsp;: tester avant de déployer, documenter, expliquer simplement à l'utilisateur.</li>
+      <li>Disponible en septembre 2027, mobile partout en France, permis B.</li>
+    </ul>
     <h3 class="contact-sub">L'alternance en bref</h3>
     <ul class="contact-list contact-facts">
       <li><span class="c-k">Formation</span><span>Licence professionnelle Administrateur systèmes et réseaux</span></li>
@@ -406,13 +422,13 @@
     </ul>
     <h3 class="contact-sub">Me joindre</h3>
     <ul class="contact-list">
-      <li><span class="c-k">E-mail</span><span class="c-v"><a href="mailto:othman.azzioui.pro@gmail.com">othman.azzioui.pro@gmail.com</a><button class="copy-btn" type="button" data-copy="othman.azzioui.pro@gmail.com">Copier l'adresse</button><span class="copy-msg" role="status" aria-live="polite"></span></span></li>
+      <li><span class="c-k">E-mail</span><span class="c-v"><a href="mailto:othman.azzioui.pro@gmail.com?subject=Alternance%20septembre%202027">othman.azzioui.pro@gmail.com</a><button class="copy-btn" type="button" data-copy="othman.azzioui.pro@gmail.com">Copier l'adresse</button><span class="copy-msg" role="status" aria-live="polite"></span></span></li>
       <li><span class="c-k">Téléphone</span><a href="tel:+33771133948">07 71 13 39 48</a></li>
-      <li><span class="c-k">LinkedIn</span><a href="https://www.linkedin.com/in/othman-azzioui" target="_blank" rel="noopener">linkedin.com/in/othman-azzioui</a></li>
+      <li><span class="c-k">LinkedIn</span><a href="https://www.linkedin.com/in/othman-azzioui" target="_blank" rel="noopener noreferrer">linkedin.com/in/othman-azzioui</a></li>
       <li><span class="c-k">Basé à</span><span>Le Mans (72), mobile dans toute la France, permis B</span></li>
     </ul>
     <div class="hero-cta">
-      <a class="btn btn-main" href="CV_Othman_Azzioui_Alternance_Administrateur.pdf" target="_blank" rel="noopener">Télécharger mon CV</a>
+      <a class="btn btn-main" href="CV_Othman_Azzioui_Alternance_Administrateur.pdf" target="_blank" rel="noopener">Télécharger mon CV<span class="btn-meta">PDF, 160&nbsp;Ko</span></a>
       <a class="btn btn-line" href="mailto:othman.azzioui.pro@gmail.com?subject=Alternance%20septembre%202027">Écrire un e-mail</a>
     </div>
   </div>
@@ -420,9 +436,14 @@
 
 </main>
 
+<div class="dock" aria-label="Me joindre rapidement" role="region">
+  <a class="btn btn-main" href="mailto:othman.azzioui.pro@gmail.com?subject=Alternance%20septembre%202027">M'écrire</a>
+  <a class="btn btn-line" href="tel:+33771133948">Appeler</a>
+</div>
+
 <footer class="foot">
   <div class="wrap foot-in">
-    <span>Othman Azzioui, Le Mans</span>
+    <span>Othman Azzioui, Le Mans. Mis à jour en décembre 2026.</span>
     <span class="foot-links">
       <a href="mentions-legales.html">Mentions légales et confidentialité</a>
       <a href="#top">Revenir en haut</a>
@@ -447,10 +468,10 @@
 <script src="vendor/ScrollTrigger.min.js" defer></script>
 <script src="vendor/MotionPathPlugin.min.js" defer></script>
 <script src="vendor/lenis.min.js" defer></script>
-<script src="main.js" defer></script>
+<script src="main.js?v=20261220" defer></script>
 <script type="importmap">
 {"imports":{"three":"./vendor/three.module.js"}}
 </script>
-<script type="module" src="hero3d.js"></script>
+<script type="module" src="hero3d.js?v=20261220"></script>
 </body>
 </html>
