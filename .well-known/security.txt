@@ -1,0 +1,5 @@
+# Signaler une faille de sécurité sur othman-azzioui.fr
+Contact: mailto:othman.azzioui.pro@gmail.com
+Expires: 2027-12-20T00:00:00.000Z
+Preferred-Languages: fr, en
+Canonical: https://othman-azzioui.fr/.well-known/security.txt
