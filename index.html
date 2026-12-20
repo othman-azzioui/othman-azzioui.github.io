@@ -24,8 +24,8 @@
 <link rel="canonical" href="https://othman-azzioui.fr/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=20261220">
-<script src="boot.js?v=20261220"></script>
+<link rel="stylesheet" href="styles.css?v=20261220b">
+<script src="boot.js?v=20261220b"></script>
 </head>
 <body>
 <a class="skip" href="#main">Aller au contenu</a>
@@ -43,19 +43,18 @@
 
 <main id="main">
 
-<!-- ============ OBJECTIF ============ -->
+<!-- ============ OUVERTURE : réseau 3D ============ -->
 <section class="hero" id="top" aria-labelledby="hero-title">
   <canvas class="stage-3d" aria-hidden="true"></canvas>
-  <picture><source type="image/webp" srcset="assets/scene-1600.webp"><img class="stage-poster" src="assets/scene.jpg" alt="" aria-hidden="true" loading="lazy"></picture>
+  <img class="stage-poster" src="assets/scene-net-1600.webp" alt="" aria-hidden="true" loading="lazy">
 
   <div class="g-ch g-me">
     <p class="stage-kicker"><span class="led" aria-hidden="true"></span>Disponible en alternance dès septembre&nbsp;2027</p>
     <h1 class="stage-title" id="hero-title">
-      <span class="ln"><span>Je déploie,</span></span>
-      <span class="ln"><span>je documente</span></span>
-      <span class="ln"><span>et je dépanne.</span></span>
+      <span class="ln"><span>Othman Azzioui</span></span>
+      <span class="ln ln-sub"><span>Futur administrateur systèmes et réseaux</span></span>
     </h1>
-    <p class="stage-lead">Je suis Othman Azzioui, diplômé du BTS SIO option SISR. Je cherche une alternance en administration systèmes et réseaux (licence professionnelle), puis un master en cybersécurité. Je peux m'installer partout en France avant la rentrée.</p>
+    <p class="stage-lead">Diplômé du BTS SIO option SISR, je cherche l'entreprise qui m'accueillera en alternance pour une licence pro en administration systèmes et réseaux. Je m'installe là où est le poste, partout en France.</p>
     <ul class="stage-facts" aria-label="Mes stages en chiffres">
       <li><strong>76</strong><span>casernes équipées au SDIS de la Sarthe</span></li>
       <li><strong>900</strong><span>postes sur le réseau du lycée Le Mans Sud</span></li>
@@ -66,6 +65,7 @@
       <a class="btn btn-line" href="#contact">Me contacter</a>
     </div>
   </div>
+  <p class="net-count" aria-hidden="true"><b>0</b>/76 casernes équipées<span>Survolez un site, cliquez pour envoyer un ping</span></p>
   <button class="stage-pause" type="button" aria-pressed="false" hidden>Arrêter l'animation</button>
 
 </section>
@@ -468,10 +468,10 @@
 <script src="vendor/ScrollTrigger.min.js" defer></script>
 <script src="vendor/MotionPathPlugin.min.js" defer></script>
 <script src="vendor/lenis.min.js" defer></script>
-<script src="main.js?v=20261220" defer></script>
+<script src="main.js?v=20261220b" defer></script>
 <script type="importmap">
 {"imports":{"three":"./vendor/three.module.js"}}
 </script>
-<script type="module" src="hero3d.js?v=20261220"></script>
+<script type="module" src="hero3d.js?v=20261220b"></script>
 </body>
 </html>
