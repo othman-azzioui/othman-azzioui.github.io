@@ -119,14 +119,14 @@
     });
   }
 
-  /* ---------- Ouverture : la scène 3D se joue seule au chargement, le texte arrive quand « OA » est formé ---------- */
+  /* ---------- Ouverture : la scène 3D se joue seule au chargement, le texte arrive quand le réseau se déploie ---------- */
   var heroEl = $('.hero'), barEl = $('.bar');
   if (motion && heroEl) {
     var shown = false;
     var reveal = function () {
       if (shown) return; shown = true;
       G.set('.g-me', { autoAlpha: 1 });
-      G.fromTo('.g-me .stage-kicker', { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.7, ease: 'power2.out' });
+      G.fromTo('.g-me .hero-id', { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.7, ease: 'power2.out' });
       G.fromTo('.g-me .ln > span', { yPercent: 110 }, { yPercent: 0, duration: 1.1, stagger: 0.09, ease: 'expo.out', delay: 0.1 });
       G.fromTo(['.g-me .stage-lead', '.g-me .stage-facts', '.g-me .hero-cta'], { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.9, stagger: 0.12, ease: 'power2.out', delay: 0.35 });
     };
@@ -152,9 +152,12 @@
   // La barre reste transparente tant que la scène sombre est dessous.
   if (heroEl && barEl) {
     barEl.classList.add('on-stage');
+    // du texte passe sous la barre dès que la page défile : elle prend un fond
+    var solid = function () { barEl.classList.toggle('is-scrolled', window.scrollY > 24); };
+    window.addEventListener('scroll', solid, { passive: true }); solid();
     if (hasG) {
       ScrollTrigger.create({
-        trigger: heroEl, start: 'top top', end: function () { return 'bottom top+=' + barH(); },
+        trigger: '.stage', start: 'top top', end: function () { return 'bottom top+=' + barH(); },
         // pas onToggle : il ne se déclenche pas quand on saute par-dessus l'ouverture (lien, rechargement plus bas)
         onLeave: function () { barEl.classList.remove('on-stage'); },
         onEnterBack: function () { barEl.classList.add('on-stage'); },
@@ -169,7 +172,7 @@
       var sec = $(a.getAttribute('href'));
       if (!sec) return;
       ScrollTrigger.create({
-        trigger: sec, start: 'top 45%', end: 'bottom 45%',
+        trigger: sec, start: 'top 45%', end: 'bottom 45%', endTrigger: a.hasAttribute('data-until') ? $(a.getAttribute('data-until')) : sec,
         onToggle: function (st) { if (st.isActive) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }
       });
     });
@@ -215,20 +218,18 @@
     // Projets : le but et le résultat restent visibles, le schéma et les étapes se déplient.
     $$('.proj').forEach(function (p) {
       var openText = 'Voir le schéma et les étapes';
-      var b = button('fold-more', openText), h = $('h3', p);
+      var b = button('fold-more', openText), h = $('h2', p);
       if (!h.id) h.id = p.id + '-titre';
       b.setAttribute('aria-describedby', h.id);
       p.insertBefore(b, $('.viz', p));
-      p.fold = make(b, [$('.viz', p), $('.proj-list', p)], openText, 'Masquer le schéma et les étapes');
+      p.fold = make(b, [$('.viz', p), $('.proj-list', p), $('.proj-more', p)].filter(Boolean), openText, 'Masquer le schéma et les étapes');
     });
-    // Stages : les trois premières missions, puis les autres.
-    $$('.job ul').forEach(function (ul) {
-      var rest = $$('li', ul).slice(3);
-      if (rest.length < 2) return;
-      var openText = 'Voir les ' + rest.length + ' autres missions';
+    // SDIS : les autres missions se déplient sous leur titre.
+    $$('.sdis .dash').forEach(function (ul) {
+      var openText = 'Voir les ' + $$('li', ul).length + ' autres missions';
       var b = button('fold-more', openText);
-      ul.parentNode.appendChild(b);
-      make(b, rest, openText, 'Voir moins');
+      ul.parentNode.insertBefore(b, ul);
+      make(b, [ul], openText, 'Masquer les autres missions');
     });
     // Textes secondaires : le titre lui-même devient le bouton.
     var heads = $$('.why-item, .extra-wide').map(function (box) {
@@ -264,9 +265,7 @@
   /* ---------- Apparitions au défilement ---------- */
   if (motion) {
     var REVEAL = [
-      '.sec-title', '.sec-intro', '.profile-photo', '.profile .body', '.why-item',
-      '.job', '.proj-head', '.proj-goal', '.proj-tags', '.proj-list li', '.proj-result',
-      '.skill', '.extra', '.engage-photos img', '.engage-group', '.contact-title', '.contact-lead', '.contact-sub', '.contact-points li', '.contact-list li', '.contact .hero-cta', '.contact .note'
+      '.case-title', '.sec > .wrap > .sec-title', '.profile-photo', '.need', '.engage-photos img', '.engage-group', '.contact-title'
     ].join(',');
     G.set(REVEAL, { opacity: 0, y: 28 });
     ScrollTrigger.batch(REVEAL, {
@@ -294,6 +293,43 @@
       scrollTrigger: { trigger: '.profile', start: 'top bottom', end: 'bottom top', scrub: true }
     });
   }
+
+  /* ---------- Rythme de l'alternance : les quatre semaines se posent l'une après l'autre ---------- */
+  if (motion) {
+    G.fromTo('.wk', { scaleX: 0, transformOrigin: '0% 50%' }, { scaleX: 1, duration: 0.55, ease: 'power3.inOut', stagger: 0.22, scrollTrigger: { trigger: '.rhythm', start: 'top 85%', once: true } });
+  }
+
+  /* ---------- « Ce que demande votre poste » : les besoins cochés préparent un e-mail ----------
+     Rien n'est envoyé ni enregistré : on écrit seulement deux liens mailto. */
+  (function match() {
+    var list = $('.needs'), bar = $('.match-bar');
+    if (!list || !bar) return;
+    var boxes = $$('input', list), state = $('.match-state', bar);
+    var me = $('[data-mail="me"]', bar), fwd = $('[data-mail="fwd"]', bar);
+    var SITE = 'https://othman-azzioui.fr/', NL = '\r\n';
+    function text(el) { return el.textContent.replace(/\s+/g, ' ').trim(); }
+    function mail(to, subject, lines) { return 'mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(lines.join(NL)); }
+    function update() {
+      var rows = boxes.filter(function (b) { return b.checked; }).map(function (b) {
+        var li = b.parentNode; return { need: text($('label', li)), proof: text($('p', li)) };
+      });
+      var n = rows.length;
+      state.textContent = n === 0 ? "Aucun besoin coché pour l'instant."
+        : n === 1 ? '1 besoin coché, avec un exemple en face.' : n + ' besoins cochés, avec un exemple en face de chacun.';
+      me.href = mail('othman.azzioui.pro@gmail.com', 'Alternance septembre 2027',
+        ['Bonjour Othman,', '', 'Votre profil nous intéresse pour une alternance à partir de septembre 2027.', '']
+          .concat(n ? ['Le poste demande notamment :'].concat(rows.map(function (r) { return '- ' + r.need; }), ['']) : [])
+          .concat(['Entreprise : ', 'Ville : ', 'Quand vous appeler : ', '']));
+      fwd.href = mail('', 'Profil pour une alternance : Othman Azzioui, systèmes et réseaux',
+        ['Bonjour,', '', "Je te transmets le profil d'Othman Azzioui, titulaire d'un BTS SIO option SISR. Il cherche une alternance en licence pro Administrateur systèmes et réseaux à partir de septembre 2027 (3 semaines en entreprise, 1 semaine en formation), partout en France.", '']
+          .concat(n ? ['Ce qui correspond à notre besoin :'].concat(rows.map(function (r) { return '- ' + r.need + ' : ' + r.proof; }), ['']) : [])
+          .concat(['Site : ' + SITE, 'CV : ' + SITE + 'CV_Othman_Azzioui_Alternance_Administrateur.pdf', 'Contact : othman.azzioui.pro@gmail.com, 07 71 13 39 48', '']));
+    }
+    boxes.forEach(function (b) { b.addEventListener('change', update); });
+    list.classList.add('is-ready');
+    bar.hidden = false;
+    update();
+  })();
 
   /* ---------- Barre « M'écrire / Appeler » sur téléphone ----------
      Elle apparaît une fois l'ouverture passée et s'efface quand le bloc contact est à l'écran. */
@@ -323,23 +359,51 @@
     if (!motion) return;
     var axis = vertical ? 'scaleY' : 'scaleX';
     var from = {}; from[axis] = 0;
-    var to = { duration: 1.4, ease: 'power2.inOut', scrollTrigger: { trigger: list, start: 'top 80%' } }; to[axis] = 1;
+    // la ligne suit la lecture
+    var to = { ease: 'none', scrollTrigger: { trigger: list, start: 'top 62%', endTrigger: next, end: 'top 56%', scrub: 0.4 } }; to[axis] = 1;
     G.fromTo(fill, from, to);
+    // et chaque étape franchie envoie un ping dans le réseau 3D
+    $$('.route-step', list).forEach(function (s) {
+      ScrollTrigger.create({ trigger: s, start: 'top 60%', onEnter: function () { window.dispatchEvent(new Event('stage:ping')); } });
+    });
   })();
 
-  /* ---------- Carte SDIS : les 76 casernes équipées ---------- */
+  /* ---------- Carte SDIS : les 74 casernes équipées ---------- */
   (function mapViz() {
     var fig = $('.viz-map');
     if (!fig) return;
-    var C = [[141.1,153.8],[118.7,157.5],[159.8,164.2],[91.9,145.1],[156.3,99.7],[120.8,96.5],[138.6,94.2],[145.1,181.3],[96.8,163.9],[118.8,184.3],[183.6,131.2],[163.3,182.7],[82.9,119.9],[98.8,94.9],[128.4,79.9],[179.8,99.7],[147.7,78.9],[138.5,198.4],[99.1,188.8],[191.9,167.6],[82.8,100.6],[200.0,139.7],[198.5,121.7],[180.4,185.4],[120.0,202.4],[166.2,79.5],[68.2,131.6],[73.0,169.1],[110.2,70.7],[63.4,153.4],[66.1,108.4],[202.8,104.3],[162.0,209.7],[137.5,59.7],[210.4,160.8],[157.4,62.2],[178.8,204.6],[83.5,202.4],[106.6,216.2],[182.3,69.5],[215.9,118.2],[146.8,220.5],[80.4,73.0],[50.7,127.8],[205.5,185.5],[64.9,86.3],[100.1,54.2],[44.2,149.5],[197.6,206.8],[174.6,222.2],[199.9,71.0],[212.8,85.3],[64.5,200.5],[228.4,150.8],[230.3,132.9],[126.3,234.4],[225.8,172.8],[113.4,41.2],[182.3,50.7],[130.3,37.9],[81.4,52.4],[230.1,101.9],[75.9,222.4],[109.2,238.1],[157.7,32.0],[95.5,36.9],[205.4,53.1],[246.1,148.2],[52.7,214.8],[171.0,244.7],[146.9,250.4],[234.2,83.4],[78.3,239.5],[225.5,64.4],[96.0,249.0],[113.9,21.4]];
-    var TARGET = 76;
+    var TARGET = 74;
     var g = $('.cas-g', fig), num = $('.viz-n', fig), btn = $('[data-replay]', fig);
-    var on = [];
-    C.forEach(function (p, i) {
-      svgEl('circle', { class: 'cas', cx: p[0], cy: p[1], r: 3.4 }, g);
-      if (i < TARGET) on.push(svgEl('circle', { class: 'cas-on', cx: p[0], cy: p[1], r: 3.6 }, g));
+    var on = $$('.cas-on', g); // le contour et les points sont dans le HTML
+    on.forEach(function (c) {
+      g.insertBefore(svgEl('circle', { class: 'cas', cx: c.getAttribute('cx'), cy: c.getAttribute('cy'), r: 3.4 }), g.firstChild);
     });
-    if (!motion) { put(on, { opacity: 1 }); num.textContent = TARGET; return; }
+    // toucher ou survoler la carte : la ville du point le plus proche
+    (function towns() {
+      var svg = $('svg', fig), box = $('.town', fig), cur = null;
+      function set(c) {
+        if (c === cur) return;
+        if (cur) cur.classList.remove('is-hi');
+        cur = c; box.classList.toggle('is-on', !!c);
+        if (!c) return;
+        c.classList.add('is-hi');
+        $('strong', box).textContent = c.getAttribute('data-n');
+        $('span', box).textContent = c.getAttribute('data-km') + ' km du SDIS à vol d\'oiseau';
+        var r = svg.getBoundingClientRect(), k = r.width / 300, x = c.getAttribute('cx') * k, y = c.getAttribute('cy') * k;
+        x = Math.max(0, Math.min(x - box.offsetWidth / 2, r.width - box.offsetWidth));
+        y = y - box.offsetHeight - 12; if (y < 0) y = c.getAttribute('cy') * k + 14;
+        box.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
+      }
+      function near(e) {
+        var r = svg.getBoundingClientRect(), k = 300 / r.width, px = (e.clientX - r.left) * k, py = (e.clientY - r.top) * k, best = 15 * 15, hit = null;
+        on.forEach(function (c) { var dx = c.getAttribute('cx') - px, dy = c.getAttribute('cy') - py, q = dx * dx + dy * dy; if (q < best) { best = q; hit = c; } });
+        set(hit);
+      }
+      svg.addEventListener('pointermove', near);
+      svg.addEventListener('pointerdown', near);
+      svg.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') set(null); });
+    })();
+    if (!motion) { btn.hidden = true; return; }
 
     var counter = { v: 0 };
     var tl = G.timeline({ paused: true });
@@ -352,9 +416,10 @@
     num.textContent = '0';
     var played = false;
     var first = function () { if (played || !isShown(fig)) return; played = true; tl.play(0); };
-    ScrollTrigger.create({ trigger: fig, start: 'top 72%', once: true, onEnter: first });
-    fig.addEventListener('fold:show', first);
-    btn.addEventListener('click', function () { tl.play(0); });
+    ScrollTrigger.create({ trigger: fig, start: 'top 72%', onEnter: first });
+    // passage de la scène 3D à la carte fixe (fenêtre rétrécie) : on montre l'état final
+    window.addEventListener('stage:mode', function () { if (isShown(fig) && !played) { played = true; tl.progress(1); } });
+    btn.addEventListener('click', function () { played = true; tl.play(0); });
   })();
 
   /* ---------- Serveur d'impression : quatre étapes ---------- */

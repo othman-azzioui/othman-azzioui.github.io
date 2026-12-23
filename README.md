@@ -9,7 +9,8 @@ En ligne : https://othman-azzioui.fr/
 Site statique, sans étape de compilation : il suffit de servir les fichiers tels quels.
 
 - `index.html`, `styles.css`, `main.js` : la page et ses animations (GSAP, ScrollTrigger, Lenis)
-- `hero3d.js` : l'ouverture en 3D (Three.js, métal liquide qui se fige en « OA »)
+- `hero3d.js` : la scène 3D (Three.js), un réseau de 74 sites qui devient la carte de la Sarthe au défilement
+- `othman-azzioui.vcf` : fiche contact à enregistrer
 - `mentions-legales.html`, `404.html` : pages annexes
 - `vendor/` : bibliothèques hébergées sur le site (aucun appel à un service tiers)
 - `fonts/` : polices Geist et Geist Mono
