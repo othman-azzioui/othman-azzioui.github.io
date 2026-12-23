@@ -20,39 +20,6 @@
   if (!hasG) root.classList.remove('js');
   if (hasG) G.registerPlugin(ScrollTrigger, window.MotionPathPlugin);
 
-  /* ----- copier l'adresse e-mail (utile sans logiciel de messagerie) ----- */
-  Array.prototype.forEach.call(d.querySelectorAll('[data-copy]'), function (btn) {
-    var msg = btn.nextElementSibling;
-    var timer;
-    function done(text) {
-      msg.textContent = text;
-      clearTimeout(timer);
-      timer = setTimeout(function () { msg.textContent = ''; }, 2500);
-    }
-    function fallback(value) {
-      var ta = d.createElement('textarea');
-      ta.value = value; ta.setAttribute('readonly', '');
-      ta.style.position = 'fixed'; ta.style.opacity = '0';
-      d.body.appendChild(ta); ta.select();
-      var ok = false;
-      try { ok = d.execCommand('copy'); } catch (e) { ok = false; }
-      d.body.removeChild(ta);
-      return ok;
-    }
-    btn.addEventListener('click', function () {
-      var value = btn.getAttribute('data-copy');
-      var failText = 'Copie impossible : sélectionnez l\'adresse à la main.';
-      if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(value).then(
-          function () { done('Adresse copiée'); },
-          function () { done(fallback(value) ? 'Adresse copiée' : failText); }
-        );
-      } else {
-        done(fallback(value) ? 'Adresse copiée' : failText);
-      }
-    });
-  });
-
   function $(s, c) { return (c || d).querySelector(s); }
   function $$(s, c) { return Array.prototype.slice.call((c || d).querySelectorAll(s)); }
   function svgEl(tag, attrs, parent) {
@@ -354,13 +321,21 @@
       });
       return out;
     }
+    // « Autre application » : si rien ne prend la main, on le dit au lieu de laisser un bouton muet
+    var warn = $('.dlg-warn', mailD);
+    $('[data-web="app"]', mailD).addEventListener('click', function () {
+      warn.textContent = '';
+      setTimeout(function () {
+        if (d.hasFocus() && mailD.open) warn.textContent = "Aucune application e-mail ne s'est ouverte sur cet ordinateur. Choisissez Gmail ou Outlook, ou copiez le message ci-dessous.";
+      }, 1500);
+    });
     function openMail(href) {
       var m = parse(href), e = encodeURIComponent;
       var out = '/mail/deeplink/compose?to=' + e(m.to) + '&subject=' + e(m.subject) + '&body=' + e(m.body);
       $('[data-web="gmail"]', mailD).href = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + e(m.to) + '&su=' + e(m.subject) + '&body=' + e(m.body);
       $('[data-web="office"]', mailD).href = 'https://outlook.office.com' + out;
-      $('[data-web="live"]', mailD).href = 'https://outlook.live.com' + out;
       $('[data-web="app"]', mailD).href = href;
+      warn.textContent = '';
       $('.dlg-to', mailD).textContent = m.to ? 'Pour ' + m.to : 'Vous choisirez le destinataire dans le brouillon.';
       $('#dlg-text').value = (m.to ? 'À : ' + m.to + '\n' : '') + 'Objet : ' + m.subject + '\n\n' + m.body.replace(/\r\n/g, '\n');
       open(mailD);
