@@ -306,6 +306,7 @@
     if (!list || !bar) return;
     var boxes = $$('input', list), state = $('.match-state', bar);
     var me = $('[data-mail="me"]', bar), fwd = $('[data-mail="fwd"]', bar);
+    var direct = $$('a[href^="mailto:othman"]').filter(function (a) { return a !== me; });
     var SITE = 'https://othman-azzioui.fr/', NL = '\r\n';
     function text(el) { return el.textContent.replace(/\s+/g, ' ').trim(); }
     function mail(to, subject, lines) { return 'mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(lines.join(NL)); }
@@ -320,6 +321,7 @@
         ['Bonjour Othman,', '', 'Votre profil nous intéresse pour une alternance à partir de septembre 2027.', '']
           .concat(n ? ['Le poste demande notamment :'].concat(rows.map(function (r) { return '- ' + r.need; }), ['']) : [])
           .concat(['Entreprise : ', 'Ville : ', 'Quand vous appeler : ', '']));
+      direct.forEach(function (a) { a.href = me.href; }); // tous les boutons d'e-mail gardent la sélection
       fwd.href = mail('', 'Profil pour une alternance : Othman Azzioui, systèmes et réseaux',
         ['Bonjour,', '', "Je te transmets le profil d'Othman Azzioui, titulaire d'un BTS SIO option SISR. Il cherche une alternance en licence pro Administrateur systèmes et réseaux à partir de septembre 2027 (3 semaines en entreprise, 1 semaine en formation), partout en France.", '']
           .concat(n ? ['Ce qui correspond à notre besoin :'].concat(rows.map(function (r) { return '- ' + r.need + ' : ' + r.proof; }), ['']) : [])
@@ -329,6 +331,67 @@
     list.classList.add('is-ready');
     bar.hidden = false;
     update();
+  })();
+
+  /* ---------- Fenêtres de contact ----------
+     Un lien mailto ne fait rien si l'ordinateur n'a pas d'application e-mail. On propose donc Gmail, Outlook
+     ou la copie du message. Sur téléphone, les liens restent directs : une application répond toujours. */
+  (function contactDialogs() {
+    var mailD = $('#dlg-mail'), cardD = $('#dlg-card');
+    if (!mailD || !cardD || typeof mailD.showModal !== 'function') return;
+    var touch = window.matchMedia('(hover: none) and (pointer: coarse)');
+    function open(dlg) {
+      $('.dlg-msg', dlg).textContent = '';
+      if (lenis) lenis.stop();
+      dlg.showModal(); dlg.scrollTop = 0;
+    }
+    function parse(href) {
+      var q = href.indexOf('?');
+      var out = { to: decodeURIComponent(href.slice(7, q < 0 ? undefined : q)), subject: '', body: '' };
+      if (q > -1) href.slice(q + 1).split('&').forEach(function (kv) {
+        var i = kv.indexOf('=');
+        out[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1));
+      });
+      return out;
+    }
+    function openMail(href) {
+      var m = parse(href), e = encodeURIComponent;
+      var out = '/mail/deeplink/compose?to=' + e(m.to) + '&subject=' + e(m.subject) + '&body=' + e(m.body);
+      $('[data-web="gmail"]', mailD).href = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + e(m.to) + '&su=' + e(m.subject) + '&body=' + e(m.body);
+      $('[data-web="office"]', mailD).href = 'https://outlook.office.com' + out;
+      $('[data-web="live"]', mailD).href = 'https://outlook.live.com' + out;
+      $('[data-web="app"]', mailD).href = href;
+      $('.dlg-to', mailD).textContent = m.to ? 'Pour ' + m.to : 'Vous choisirez le destinataire dans le brouillon.';
+      $('#dlg-text').value = (m.to ? 'À : ' + m.to + '\n' : '') + 'Objet : ' + m.subject + '\n\n' + m.body.replace(/\r\n/g, '\n');
+      open(mailD);
+    }
+    d.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href]');
+      if (!a || touch.matches || e.defaultPrevented || a.closest('dialog')) return;
+      var href = a.getAttribute('href');
+      if (/^mailto:/.test(href)) { e.preventDefault(); openMail(href); }
+      else if (/^tel:/.test(href) || /\.vcf$/.test(href)) { e.preventDefault(); open(cardD); }
+    });
+    [mailD, cardD].forEach(function (dlg) {
+      dlg.addEventListener('close', function () { if (lenis) lenis.start(); });
+      dlg.addEventListener('click', function (e) { // clic sur le fond : on ferme
+        if (e.target !== dlg) return;
+        var r = dlg.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dlg.close();
+      });
+      $('[data-dlg-close]', dlg).addEventListener('click', function () { dlg.close(); });
+      var btn = $('[data-dlg-copy]', dlg), field = $('#' + btn.getAttribute('data-dlg-copy')), msg = $('.dlg-msg', dlg);
+      function manual() {
+        field.focus(); field.select();
+        var ok = false;
+        try { ok = d.execCommand('copy'); } catch (err) { ok = false; }
+        msg.textContent = ok ? 'Copié' : 'Texte sélectionné : faites Ctrl + C.';
+      }
+      btn.addEventListener('click', function () {
+        if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(field.value).then(function () { msg.textContent = 'Copié'; }, manual);
+        else manual();
+      });
+    });
   })();
 
   /* ---------- Barre « M'écrire / Appeler » sur téléphone ----------

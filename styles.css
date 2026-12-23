@@ -89,7 +89,7 @@ ul,ol{padding:0;}
 .btn-line{border:1px solid var(--line-2);}
 .btn-line:hover{border-color:var(--fg);}
 
-/* ---------- ouverture : réseau 3D vivant (74 sites autour d'un cœur) ---------- */
+/* ---------- ouverture : réseau 3D vivant (76 sites autour d'un cœur) ---------- */
 .hero{position:relative;height:100svh;min-height:560px;overflow:hidden;color:#eef1f4;background:#050608 radial-gradient(ellipse 55% 70% at 72% 50%,#0d1626 0%,rgba(5,6,8,0) 70%);}
 .stage-3d{position:absolute;inset:0;width:100%;height:100%;display:block;}
 /* un léger fondu en bas, comme le bord d'une photo de studio */
@@ -567,6 +567,22 @@ abbr[title]{text-decoration:none;cursor:help;border-bottom:1px dotted var(--line
 .wk-school{background:none;border:1.5px solid #6f93ff;}
 .rh-a{grid-column:1/4;}
 .deal .contact-list{margin-top:1.8rem;}
+
+/* ---------- fenêtres de contact ---------- */
+.dlg{width:min(37rem,calc(100vw - 2rem));max-height:calc(100dvh - 2rem);margin:auto;padding:clamp(1.3rem,4vw,2rem);overflow:auto;border:1px solid var(--line-2);border-radius:10px;background:var(--bg-2);color:var(--fg);}
+.dlg::backdrop{background:rgba(5,6,8,.72);}
+.dlg h2{font-size:1.6rem;line-height:1.15;}
+.dlg p{margin-top:.6rem;color:var(--fg-2);}
+.dlg-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;margin-top:1.3rem;}
+.dlg .btn{padding:.6rem 1.1rem;text-align:center;}
+.dlg label{display:block;margin-top:1.4rem;font-weight:500;}
+.dlg textarea{display:block;width:100%;margin-top:.5rem;padding:.8rem .9rem;resize:vertical;border:1px solid var(--line-2);border-radius:var(--r);background:var(--bg);color:var(--fg);font:inherit;font-size:.93rem;line-height:1.5;}
+.dlg-foot{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin-top:1.1rem;}
+.dlg-msg{font-size:.93rem;color:var(--amber-ink);}
+.dlg-card{display:grid;grid-template-columns:12rem minmax(0,1fr);gap:1.4rem;align-items:start;margin-top:1.1rem;}
+.dlg-card p{margin-top:0;}
+.qr{display:block;width:100%;height:auto;border-radius:var(--r);}
+@media (max-width:560px){.dlg-opts,.dlg-card{grid-template-columns:minmax(0,1fr);}.qr{max-width:13rem;}}
 
 @media (max-width:999px){
   .contact-grid{grid-template-columns:minmax(0,1fr);}
