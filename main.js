@@ -93,7 +93,7 @@
     var reveal = function () {
       if (shown) return; shown = true;
       G.set('.g-me', { autoAlpha: 1 });
-      G.fromTo('.g-me .hero-id', { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.7, ease: 'power2.out' });
+      G.fromTo(['.g-me .stage-kicker', '.g-me .hero-photo'], { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.7, ease: 'power2.out' });
       G.fromTo('.g-me .ln > span', { yPercent: 110 }, { yPercent: 0, duration: 1.1, stagger: 0.09, ease: 'expo.out', delay: 0.1 });
       G.fromTo(['.g-me .stage-lead', '.g-me .stage-facts', '.g-me .hero-cta'], { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.9, stagger: 0.12, ease: 'power2.out', delay: 0.35 });
     };

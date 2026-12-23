@@ -449,9 +449,16 @@ abbr[title]{text-decoration:none;cursor:help;border-bottom:1px dotted var(--line
 .bar.on-stage.is-scrolled{background:rgba(5,6,8,.94);border-color:rgba(238,241,244,.1);}
 .bar.on-stage .bar-nav a[aria-current="true"]{color:#eef1f4;}
 .map-label,.map-hint{display:none!important;}
-.hero-id{display:flex;align-items:center;gap:.9rem;margin-bottom:1.1rem;}
-.hero-id .stage-kicker{margin:0;}
-.hero-photo{width:60px;height:60px;border-radius:50%;object-fit:cover;object-position:50% 18%;flex:none;}
+/* portrait : couleurs de la photo telles quelles */
+.profile-photo{filter:none;box-sizing:border-box;padding:6px;border:1px solid var(--fg);border-radius:3px;}
+/* photo collée au nom : centrée sur les deux lignes, cadre fin avec un filet de marge */
+.g-me{--name:clamp(2.6rem,5.2vw,5.4rem);--photo-h:calc(var(--name) * 2.1);--photo-w:calc(var(--photo-h) * .8);}
+.hero-head{position:relative;}
+.hero .stage-title{font-size:var(--name);}
+.hero .ln-name{margin-left:calc(var(--photo-w) + var(--name) * .22);}
+.hero .stage-title .ln-sub{margin-top:calc(.4rem + var(--name) * .14);}
+.hero-photo{position:absolute;left:0;top:calc(var(--name) * -.03);box-sizing:border-box;padding:calc(var(--name) * .055);border:1px solid rgba(238,241,244,.42);width:var(--photo-w);height:var(--photo-h);object-fit:cover;border-radius:3px;}
+@media (min-width:901px){.g-me{--name:clamp(2.6rem,min(5.2vw,9.5vh),5.4rem);}}
 .stage-facts strong{white-space:nowrap;}
 
 /* parcours et SDIS : toujours sombres, quel que soit le thème */
@@ -594,9 +601,6 @@ abbr[title]{text-decoration:none;cursor:help;border-bottom:1px dotted var(--line
 }
 @media (max-width:600px){
   .stage-fix{min-height:620px;}
-  .hero-id{margin-bottom:.8rem;gap:.7rem;}
-  .hero-id .stage-kicker{margin:0;}
-  .hero-photo{width:48px;height:48px;}
   .stage-facts strong{min-width:4.6ch;}
   .folds .proj>.case-result{order:1;}
   .folds .proj>.proj-more{order:5;}
@@ -608,8 +612,6 @@ abbr[title]{text-decoration:none;cursor:help;border-bottom:1px dotted var(--line
 }
 @media (max-width:480px){.tools dl{grid-template-columns:minmax(0,1fr);}}
 @media (min-width:901px) and (max-height:760px){
-  .hero-id{margin-bottom:.7rem;}
-  .hero-photo{width:48px;height:48px;}
 }
 @media (hover:none) and (pointer:coarse){
   .need input{width:1.75rem;height:1.75rem;}
